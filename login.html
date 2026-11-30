@@ -82,7 +82,6 @@
     <h1>Entrar na minha conta</h1>
 
     <form id="form-login">
-
       <div class="campo">
         <label for="email">E-mail</label>
         <input type="email" id="email" required
@@ -96,10 +95,7 @@
           placeholder="Digite sua senha">
       </div>
 
-      <button type="submit" id="btn-login">
-        Entrar
-      </button>
-
+      <button type="submit" id="btn-login">Entrar</button>
     </form>
 
     <div id="mensagem" role="status" aria-live="polite"></div>
@@ -116,7 +112,6 @@
     import { createClient } from
       "https://esm.sh/@supabase/supabase-js@2";
 
-    // PROJETO CORRETO AMG-SPORTS
     const SUPABASE_URL =
       "https://yjlbkermtbnbrhfnbywy.supabase.co";
 
@@ -135,6 +130,8 @@
     formulario.addEventListener("submit", async (event) => {
       event.preventDefault();
 
+      if (botao.disabled) return;
+
       const email = document.getElementById("email").value.trim();
       const senha = document.getElementById("senha").value;
 
@@ -143,30 +140,28 @@
       mensagem.textContent = "";
 
       try {
-        const { data, error } =
-          await supabase.auth.signInWithPassword({
-            email,
-            password: senha
-          });
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: email,
+          password: senha
+        });
 
-        if (error) throw error;
+        if (error) {
+          throw error;
+        }
 
-        if (!data.session) {
-          throw new Error("Não foi possível iniciar sua sessão.");
+        if (!data.session || !data.user) {
+          throw new Error("A sessão não foi criada. Tente novamente.");
         }
 
         mensagem.style.color = "#00cc66";
-        mensagem.textContent = "Login realizado com sucesso!";
+        mensagem.textContent = "Login realizado! Redirecionando...";
 
-        // REDIRECIONAR PARA MINHA CONTA
-        window.location.href = "minha-conta.html";
+        window.location.replace("./minha-conta.html");
 
       } catch (error) {
         mensagem.style.color = "#ff6666";
-        mensagem.textContent =
-          "Erro ao entrar: " + error.message;
+        mensagem.textContent = "Erro ao entrar: " + error.message;
 
-      } finally {
         botao.disabled = false;
         botao.textContent = "Entrar";
       }
