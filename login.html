@@ -82,6 +82,7 @@
     <h1>Entrar na minha conta</h1>
 
     <form id="form-login">
+
       <div class="campo">
         <label for="email">E-mail</label>
         <input type="email" id="email" required
@@ -96,6 +97,7 @@
       </div>
 
       <button type="submit" id="btn-login">Entrar</button>
+
     </form>
 
     <div id="mensagem" role="status" aria-live="polite"></div>
@@ -108,17 +110,17 @@
     </div>
   </main>
 
-  <script type="module">
-    import { createClient } from
-      "https://esm.sh/@supabase/supabase-js@2";
+  <!-- BIBLIOTECA SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+  <script>
     const SUPABASE_URL =
       "https://yjlbkermtbnbrhfnbywy.supabase.co";
 
     const SUPABASE_KEY =
       "sb_publishable_nbg_3n1Z9u3fs4DM_i3j4Q_W03ULN4E";
 
-    const supabase = createClient(
+    const supabase = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_KEY
     );
@@ -140,23 +142,22 @@
       mensagem.textContent = "";
 
       try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: email,
-          password: senha
-        });
+        const { data, error } =
+          await supabase.auth.signInWithPassword({
+            email: email,
+            password: senha
+          });
 
-        if (error) {
-          throw error;
-        }
+        if (error) throw error;
 
         if (!data.session || !data.user) {
-          throw new Error("A sessão não foi criada. Tente novamente.");
+          throw new Error("Não foi possível iniciar sua sessão.");
         }
 
         mensagem.style.color = "#00cc66";
         mensagem.textContent = "Login realizado! Redirecionando...";
 
-        window.location.replace("./minha-conta.html");
+        window.location.href = "./minha-conta.html";
 
       } catch (error) {
         mensagem.style.color = "#ff6666";
