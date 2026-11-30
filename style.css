@@ -1,3 +1,4 @@
+
 /* ===== CONFIGURAÇÕES GERAIS ===== */
 
 * {
@@ -8,19 +9,16 @@
   scroll-behavior: smooth;
 }
 
-html {
-  scroll-padding-top: 100px;
-  background: transparent !important;
+html,
+body {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: white;
 }
 
-body {
-  background-color: transparent !important;
-  background-image: url("fundo-amg.png") !important;
-  background-repeat: repeat !important;
-  background-position: center top;
-  background-size: 420px auto;
-  background-attachment: fixed;
-  color: white;
+html {
+  scroll-padding-top: 100px;
 }
 
 /* ===== HEADER ===== */
@@ -31,7 +29,7 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(0, 0, 0, 0.65) !important;
+  background: #000000 !important;
   position: fixed;
   top: 0;
   z-index: 999;
@@ -102,7 +100,8 @@ nav a:hover::after {
 
 .hero {
   min-height: 100vh;
-  background: transparent !important;
+  background: #000000 !important;
+  background-image: none !important;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -192,7 +191,8 @@ nav a:hover::after {
 
 main,
 section {
-  background: transparent !important;
+  background: #000000 !important;
+  background-image: none !important;
 }
 
 section {
@@ -230,7 +230,7 @@ section {
 }
 
 .goal-box {
-  background: rgba(0, 0, 0, 0.45);
+  background: #111111 !important;
   padding: 40px;
   border-radius: 18px;
   text-align: center;
@@ -268,7 +268,7 @@ section {
 }
 
 .card {
-  background: rgba(0, 0, 0, 0.45);
+  background: #111111 !important;
   border-radius: 18px;
   overflow: hidden;
   transition: 0.4s;
@@ -333,7 +333,7 @@ section {
 }
 
 .benefit-box {
-  background: rgba(0, 0, 0, 0.45);
+  background: #111111 !important;
   padding: 40px;
   border-radius: 18px;
   text-align: center;
@@ -371,7 +371,7 @@ section {
 }
 
 .team-card {
-  background: rgba(0, 0, 0, 0.45);
+  background: #111111 !important;
   padding: 40px;
   border-radius: 18px;
   text-align: center;
@@ -423,7 +423,7 @@ section {
 .contact-form {
   max-width: 600px;
   margin: auto;
-  background: rgba(0, 0, 0, 0.45);
+  background: #111111 !important;
   padding: 40px;
   border-radius: 18px;
   display: flex;
@@ -438,7 +438,7 @@ section {
 
 .contact-form input,
 .contact-form textarea {
-  background: rgba(0, 0, 0, 0.65);
+  background: #080808;
   color: white;
   border: 2px solid #222;
   border-radius: 8px;
@@ -486,7 +486,8 @@ section {
 /* ===== FOOTER ===== */
 
 footer {
-  background: rgba(0, 0, 0, 0.65) !important;
+  background: #000000 !important;
+  background-image: none !important;
   text-align: center;
   padding: 40px;
   border-top: 2px solid #0066ff;
@@ -523,7 +524,7 @@ footer {
     top: 100%;
     left: 0;
     width: 100%;
-    background: rgba(0, 0, 0, 0.85);
+    background: #000000 !important;
     display: none;
     flex-direction: column;
     align-items: center;
@@ -593,4 +594,17 @@ footer {
   .goal-box {
     padding: 30px;
   }
+}
+
+/* ===== GARANTIA DE FUNDO PRETO ===== */
+
+body,
+html,
+header,
+main,
+section,
+.hero,
+footer {
+  background-color: #000000 !important;
+  background-image: none !important;
 }
