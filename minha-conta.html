@@ -8,7 +8,6 @@
   <title>Minha Conta - AMG Sports</title>
 
   <link rel="stylesheet" href="style.css">
-
   <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -90,22 +89,25 @@
 
   <main class="conta-container">
 
-    <h1><i class="fa-solid fa-user-circle"></i> Minha Conta</h1>
+    <h1>
+      <i class="fa-solid fa-user-circle"></i>
+      Minha Conta
+    </h1>
 
-    <div id="mensagem">Carregando seus dados...</div>
+    <div id="mensagem">Verificando sua conta...</div>
 
     <div class="conta-card">
       <h2><i class="fa-solid fa-user"></i> Dados pessoais</h2>
 
-      <p><strong>Nome:</strong> <span id="nome">Carregando...</span></p>
-      <p><strong>E-mail:</strong> <span id="email">Carregando...</span></p>
+      <p><strong>Nome:</strong> <span id="nome">Aguardando...</span></p>
+      <p><strong>E-mail:</strong> <span id="email">Aguardando...</span></p>
     </div>
 
     <div class="conta-card">
       <h2><i class="fa-solid fa-location-dot"></i> Meu endereço</h2>
 
       <div id="dados-endereco">
-        Carregando endereço...
+        Aguardando...
       </div>
     </div>
 
@@ -141,26 +143,54 @@
     );
 
     const mensagem = document.getElementById("mensagem");
+    const botaoSair = document.getElementById("btn-sair");
+
+    function comLimite(promise, segundos = 15) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => {
+          setTimeout(() => {
+            reject(new Error(
+              "O servidor demorou para responder. Verifique sua conexão e tente novamente."
+            ));
+          }, segundos * 1000);
+        })
+      ]);
+    }
 
     async function carregarConta() {
       try {
-        const { data: { user }, error: erroUsuario } =
-          await supabase.auth.getUser();
+        mensagem.style.color = "white";
+        mensagem.textContent = "Verificando sua conta...";
 
-        if (erroUsuario) throw erroUsuario;
+        const { data, error } = await comLimite(
+          supabase.auth.getSession()
+        );
 
-        if (!user) {
-          window.location.href = "login.html";
+        if (error) throw error;
+
+        const session = data.session;
+
+        if (!session) {
+          window.location.replace("login.html");
           return;
         }
 
-        // BUSCAR PERFIL
+        const user = session.user;
+
+        mensagem.textContent = "Carregando seus dados...";
+
+        document.getElementById("email").textContent =
+          user.email || "Não informado";
+
         const { data: perfil, error: erroPerfil } =
-          await supabase
-            .from("profiles")
-            .select("nome, email")
-            .eq("id", user.id)
-            .maybeSingle();
+          await comLimite(
+            supabase
+              .from("profiles")
+              .select("nome, email")
+              .eq("id", user.id)
+              .maybeSingle()
+          );
 
         if (erroPerfil) throw erroPerfil;
 
@@ -170,15 +200,18 @@
         document.getElementById("email").textContent =
           perfil?.email || user.email || "Não informado";
 
-        // BUSCAR ENDEREÇO
+        mensagem.textContent = "Carregando endereço...";
+
         const { data: endereco, error: erroEndereco } =
-          await supabase
-            .from("addresses")
-            .select("cep, rua, numero, complemento, bairro, cidade, estado")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .maybeSingle();
+          await comLimite(
+            supabase
+              .from("addresses")
+              .select("cep, rua, numero, complemento, bairro, cidade, estado")
+              .eq("user_id", user.id)
+              .order("created_at", { ascending: false })
+              .limit(1)
+              .maybeSingle()
+          );
 
         if (erroEndereco) throw erroEndereco;
 
@@ -205,7 +238,9 @@
 
               strong.textContent = rotulo + ": ";
               p.appendChild(strong);
-              p.appendChild(document.createTextNode(valor));
+              p.appendChild(
+                document.createTextNode(String(valor))
+              );
 
               areaEndereco.appendChild(p);
             }
@@ -219,38 +254,39 @@
         mensagem.textContent = "Conta carregada com sucesso!";
 
       } catch (erro) {
+        console.error("Erro ao carregar conta:", erro);
+
         mensagem.style.color = "#ff6666";
         mensagem.textContent =
-          "Não foi possível carregar sua conta. " + erro.message;
+          "Erro ao carregar sua conta: " + erro.message;
       }
     }
 
-    // SAIR DA CONTA
-    document.getElementById("btn-sair")
-      .addEventListener("click", async () => {
+    botaoSair.addEventListener("click", async () => {
+      botaoSair.disabled = true;
+      botaoSair.textContent = "Saindo...";
 
-        const botao = document.getElementById("btn-sair");
-        botao.disabled = true;
-        botao.textContent = "Saindo...";
+      try {
+        const { error } = await comLimite(
+          supabase.auth.signOut()
+        );
 
-        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
 
-        if (error) {
-          mensagem.style.color = "#ff6666";
-          mensagem.textContent =
-            "Erro ao sair: " + error.message;
+        window.location.replace("index.html");
 
-          botao.disabled = false;
-          botao.textContent = "Sair da conta";
-          return;
-        }
+      } catch (erro) {
+        mensagem.style.color = "#ff6666";
+        mensagem.textContent =
+          "Erro ao sair: " + erro.message;
 
-        window.location.href = "index.html";
-      });
+        botaoSair.disabled = false;
+        botaoSair.textContent = "Sair da conta";
+      }
+    });
 
     carregarConta();
   </script>
 
 </body>
 </html>
-
